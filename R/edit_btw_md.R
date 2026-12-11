@@ -37,8 +37,9 @@
 #' track of project-specific rules, guidance and context in your project. Either
 #' file name will work, so we'll refer primarily to `btw.md`. These files are
 #' used automatically by [btw_client()] and [btw_app()]: they look first for
-#' `btw.md` and then for `AGENTS.md`. If both files are present, only the
-#' `btw.md` file will be used.
+#' `btw.md`, then for `AGENTS.md`, and finally for `CLAUDE.md`. Only the first
+#' of these files found in your project is used. (`CLAUDE.md` files are
+#' included as instructions, but their YAML front matter is ignored.)
 #'
 #' Any time you start a chat client with `btw_client()` or launch a chat session
 #' with `btw_app()`, btw will automatically find and include the contents of the
@@ -128,8 +129,8 @@
 #'
 #' ````
 #' ---
-#' client: claude/claude-4-5-sonnet-latest
-#' tools: [docs, env, files, git, ide, search, session, web]
+#' client: posit/claude-sonnet-5-5
+#' tools: [cran, docs, env, files, git, ide, sessioninfo, web]
 #' ---
 #'
 #' Follow these important style rules when writing R code:
@@ -171,15 +172,34 @@
 #' directly in your home directory (`~/btw.md`) takes precedence; otherwise btw
 #' looks in `~/.btw/btw.md`, `~/.config/btw/btw.md`, and
 #' `tools::R_user_dir("btw")`, in that order (see [btw-config] for the full
-#' picture, including skills and agents). `use_btw_md("user")` creates new
-#' configuration in the recommended `~/.btw/` directory, and offers to migrate
-#' an existing user-level configuration found elsewhere. When more than one
-#' user-level `btw.md` file exists, `edit_btw_md("user")` asks which one to open.
-#' Whichever user-level `btw.md` file is found is
-#' used by default when a project-specific `btw.md` file is not found. Note that
-#' \pkg{btw} only looks for a user-level `btw.md` if no project-specific
-#' `btw.md` or `AGENTS.md` file is present. It also does not look for
-#' `AGENTS.md` in your home directory.
+#' picture, including skills and agents). If no user-level `btw.md` exists
+#' anywhere, btw falls back to a user-level `AGENTS.md` in the cross-tool
+#' `~/.agents/` directory. `use_btw_md("user")` creates new configuration in
+#' the recommended `~/.btw/` directory, offers to migrate an existing user-level
+#' configuration found elsewhere, and asks for confirmation when creating a
+#' `btw.md` would take priority over an existing user-level `AGENTS.md`. When
+#' more than one user-level context file exists, `edit_btw_md("user")` asks
+#' which one to open. To skip user-level context in a specific chat, use
+#' `path_btw = list(user = FALSE)` in [btw_client()] or [btw_app()], or change
+#' the default globally with the `btw.client.path_btw_user` option.
+#'
+#' The user-level `btw.md` file is used alongside your project's context file,
+#' not only when a project file is missing. When both are present,
+#' [btw_client()] and [btw_app()] combine them:
+#'
+#' * `client` and `tools` from the project file are used when present;
+#'   otherwise the user-level values are used.
+#' * `options` from both files are merged, with project-level values taking
+#'   precedence.
+#' * The instructions in both files are included in the system prompt, with
+#'   the user-level instructions first.
+#'
+#' This lets you keep general preferences, such as a default model or coding
+#' style, in your user-level file and project details in the project file. The
+#' user-level file is also combined with a file you pass to the `path_btw`
+#' argument of [btw_client()] or [btw_app()]; use
+#' `path_btw = list(project = path, user = FALSE)` to use only that file. Use
+#' `path_btw = FALSE` to start a chat without either file.
 #'
 #' @section Interactive Setup:
 #'
@@ -198,18 +218,21 @@
 #' @param scope The scope of the context file. Can be:
 #'   - `"project"` (default): Creates/opens `btw.md` (by default) or `AGENTS.md`
 #'     in the project root
-#'   - `"user"`: Opens your user-level `btw.md`. When multiple user-level
-#'     configuration files exist, `edit_btw_md("user")` asks which one to open,
-#'     indicating the file that [btw_client()] and [btw_app()] load. When
-#'     creating, `use_btw_md("user")` uses the recommended `~/.btw/` location and
-#'     offers to migrate an existing user-level configuration found elsewhere.
+#'   - `"user"`: Opens your user-level `btw.md`, or if only a user-level
+#'     `AGENTS.md` exists, that file. When multiple user-level context files
+#'     exist, `edit_btw_md("user")` asks which one to open, indicating the file
+#'     that [btw_client()] and [btw_app()] load. When creating,
+#'     `use_btw_md("user")` uses the recommended `~/.btw/` location, offers to
+#'     migrate an existing user-level configuration found elsewhere, and asks
+#'     for confirmation when creating a `btw.md` would take priority over an
+#'     existing user-level `AGENTS.md`.
 #'   - A directory path: Creates/opens `btw.md` in that directory
 #'   - A file path: Creates/opens that specific file
 #'
 #'   For `edit_btw_md()`, `scope = NULL` (default) will find and open the
-#'   context file that [btw_client()] would use, searching first for `btw.md`
-#'   and then `AGENTS.md` in the project directory and then for `btw.md` in your
-#'   home directory.
+#'   context file that [btw_client()] would use, searching first for `btw.md`,
+#'   then `AGENTS.md`, then `CLAUDE.md` in the project directory and then for
+#'   a user-level `btw.md` (or, if none exists, a user-level `AGENTS.md`).
 #'
 #' @return `use_btw_md()` returns the path to the context file, invisibly.
 #'   `edit_btw_md()` is called for its side effect of opening the file.
@@ -293,20 +316,42 @@ edit_btw_md <- function(scope = NULL) {
 
 # Helpers -----------------------------------------------------------------
 
+# Existing user-level files from an ordered candidate list, in the same
+# decreasing-priority order (empty if none exist).
+existing_user_files <- function(paths) {
+  fs::path(paths[fs::file_exists(paths)])
+}
+
 # Existing user-level btw.md files, in decreasing priority order (empty if
 # none). Uses the same search order btw_client()/btw_app() load with, so
 # use_btw_md("user") never creates a file that silently shadows an existing one.
 existing_user_btw_md <- function() {
-  paths <- user_config_paths("btw.md")
-  fs::path(paths[fs::file_exists(paths)])
+  existing_user_files(user_config_paths("btw.md"))
+}
+
+# Existing user-level AGENTS.md files, in decreasing priority order (empty if
+# none). These are fallbacks for the user-level btw.md: loaded by
+# path_find_user_context() only when no user-level btw.md exists.
+existing_user_agents_md <- function() {
+  existing_user_files(user_agents_md_paths())
 }
 
 use_btw_md_user <- function() {
   canonical <- fs::path(btw_user_dir_preferred(), "btw.md")
   existing <- existing_user_btw_md()
 
-  # No user-level config anywhere: create it in the recommended ~/.btw/ location.
+  # No user-level btw.md anywhere: check for a user-level AGENTS.md, which a
+  # new ~/.btw/btw.md would take priority over.
   if (length(existing) == 0) {
+    existing_agents <- existing_user_agents_md()
+    if (
+      length(existing_agents) > 0 &&
+        !confirm_btw_md_over_agents_md(existing_agents[[1]])
+    ) {
+      return(invisible(existing_agents[[1]]))
+    }
+
+    # Create new configuration in the recommended ~/.btw/ location.
     fs::dir_create(fs::path_dir(canonical))
     fs::file_copy(btw_md_template(canonical), canonical)
     cli::cli_inform(c("v" = "Created {.file {path_display(canonical)}}"))
@@ -333,6 +378,49 @@ use_btw_md_user <- function() {
   path <- maybe_migrate_user_btw_md(active, canonical)
   cli::cli_inform(c("i" = "Call {.run btw::edit_btw_md(\"user\")} to edit it"))
   invisible(path)
+}
+
+# Called by use_btw_md("user") when a user-level AGENTS.md exists but no
+# user-level btw.md does: creating a ~/.btw/btw.md would take priority over
+# the AGENTS.md. Warns (non-interactive) or asks (interactive) before
+# shadowing it, and returns TRUE if the btw.md should be created.
+confirm_btw_md_over_agents_md <- function(agents_md) {
+  found <- c(
+    "!" = "Found a user-level {.file AGENTS.md} at {.path {path_home_display(agents_md)}}.",
+    "i" = "A new {.file btw.md} in {.path {path_home_display(btw_user_dir_preferred())}} would take priority over it."
+  )
+
+  # Nothing to ask: make it a warning so scripts see that btw's context
+  # precedence is about to change, and say how to undo it.
+  if (!is_interactive()) {
+    cli::cli_warn(c(
+      found,
+      "i" = "Creating it anyway. Delete that {.file btw.md} to go back to the {.file AGENTS.md}."
+    ))
+    return(TRUE)
+  }
+
+  cli::cli_inform(found)
+
+  choice <- utils::menu(
+    c("Create user-level btw.md", "Cancel"),
+    graphics = FALSE,
+    title = paste(
+      "Create a btw.md that takes priority over",
+      path_home_display(agents_md),
+      "?"
+    )
+  )
+
+  if (!identical(choice, 1L)) {
+    cli::cli_inform(c(
+      "i" = "Keeping {.path {path_home_display(agents_md)}}.",
+      "i" = "Call {.run btw::edit_btw_md(\"user\")} to edit it instead."
+    ))
+    return(FALSE)
+  }
+
+  TRUE
 }
 
 # Offer to move an existing user config to the recommended ~/.btw/ location.
@@ -372,11 +460,16 @@ maybe_migrate_user_btw_md <- function(source, canonical) {
   canonical
 }
 
-# Choose which user-level btw.md edit_btw_md("user") opens. When several exist,
-# prompt interactively, making clear which one btw_client()/btw_app() actually
-# read and nudging toward consolidating in ~/.btw/.
+# Choose which user-level context file edit_btw_md("user") opens: the
+# user-level btw.md files, or if none exist, the user-level AGENTS.md files,
+# in decreasing priority order. When several exist, prompt interactively,
+# making clear which one btw_client()/btw_app() actually read and nudging
+# toward consolidating in ~/.btw/.
 resolve_user_btw_md_for_edit <- function() {
-  existing <- existing_user_btw_md()
+  existing <- fs::path(c(
+    as.character(existing_user_btw_md()),
+    as.character(existing_user_agents_md())
+  ))
   recommended <- fs::path(btw_user_dir_preferred(), "btw.md")
 
   # Nothing exists yet: point at the recommended location so edit_btw_md()
@@ -395,7 +488,7 @@ resolve_user_btw_md_for_edit <- function() {
   labels[[1]] <- paste0(labels[[1]], "  (read by btw_client()/btw_app())")
 
   cli::cli_inform(c(
-    "!" = "You have more than one user-level {.file btw.md} config file.",
+    "!" = "You have more than one user-level context file.",
     "i" = "{.run btw::btw_client()} and {.run btw::btw_app()} read the highest-priority one, marked below.",
     "i" = "Consider consolidating your config into {.path {path_home_display(recommended)}}."
   ))
@@ -403,7 +496,7 @@ resolve_user_btw_md_for_edit <- function() {
   choice <- utils::menu(
     labels,
     graphics = FALSE,
-    title = "Which user-level btw.md do you want to edit?"
+    title = "Which user-level context file do you want to edit?"
   )
 
   # Selection cancelled (0): default to the file btw actually reads.

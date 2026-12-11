@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Configure btw with btw.md</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Configure btw with btw.md</h1>
+
+
+
+<p>A <strong><code>btw.md</code> file</strong> is a Markdown file that
+saves how btw should set up a chat, so each chat in your project starts
+already set up: the right model, the right tools, and instructions you’d
+otherwise repeat.</p>
+<p>A <code>btw.md</code> file has two parts. The YAML front matter at
+the top chooses the model and tools, and the Markdown body below it
+gives the model instructions about your project. <code>btw_app()</code>
+and <code>btw_client()</code> find the file in your project or home
+directory and apply it automatically.</p>
+<p>If you use other coding agents, you may already keep project
+instructions in an <a href="https://agents.md/"><code>AGENTS.md</code></a> or <a href="https://code.claude.com/docs/en/memory"><code>CLAUDE.md</code></a>
+file. A <code>btw.md</code> file plays the same role for btw, and btw
+falls back to those files when a project doesn’t have one (see <a href="#where-btw-looks">Where btw looks for <code>btw.md</code></a>).
+Using <code>btw.md</code> gives you a few things those files don’t:</p>
+<ul>
+<li><strong>It configures the chat, not just the instructions.</strong>
+The front matter chooses the model, tools, and options. btw ignores
+front matter in <code>CLAUDE.md</code>, and the other tools that read
+<code>AGENTS.md</code> don’t expect front matter there.</li>
+<li><strong>It has a user-level version.</strong> btw combines a
+<code>btw.md</code> in your home directory, such as
+<code>~/.btw/btw.md</code>, with each project’s file. If there’s no
+user-level <code>btw.md</code>, btw falls back to a user-level
+<code>AGENTS.md</code> in the cross-tool <code>~/.agents/</code>
+directory.</li>
+<li><strong>It keeps btw-specific instructions separate.</strong>
+Instructions about btw’s tools or your R workflow don’t end up in the
+files that other coding agents read.</li>
+</ul>
+<p>In this vignette, we’ll set up a chat by hand, save that setup in a
+<code>btw.md</code> file, and then learn how btw decides which file to
+use. Custom agents are written in the same format, so this vignette is
+also the groundwork for <a href="custom-agents.html">Custom agents</a>.
+To follow along, you’ll need btw, an <a href="https://ellmer.tidyverse.org/">ellmer</a> chat provider you can
+use, and <a href="https://posit-dev.github.io/shinychat/">shinychat</a>
+to run the chat app.</p>
+<div id="start-with-a-chat-you-set-up-by-hand" class="section level2">
+<h2>Start with a chat you set up by hand</h2>
+<p><code>btw_app()</code> starts a chat app in your R session. Its
+<code>client</code> argument takes an ellmer chat object, which chooses
+the provider and model. This example uses
+<code>ellmer::chat_posit()</code>; substitute the <code>chat_*()</code>
+function for the provider you use.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(btw)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">btw_app</span>(<span class="at">client =</span> ellmer<span class="sc">::</span><span class="fu">chat_posit</span>())</span></code></pre></div>
+<p>Inside the app, you can customize which tools the model can use in
+the chat. The tool menu lists all available tools, and you can turn each
+one on or off. Similarly, you can also edit the system prompt (the set
+of instructions sent to the model at the start of a chat). Together, the
+model, the tools, and the system prompt make up the chat’s
+configuration.</p>
+<p>Those choices last only as long as the app is open, but you can use a
+<code>btw.md</code> file to save those choices so that every btw chat in
+the project starts from the same place.</p>
+</div>
+<div id="save-the-setup-in-btw.md" class="section level2">
+<h2>Save the setup in <code>btw.md</code></h2>
+<p>Suppose you’re working on a research project and want the chat to
+read your files, look up R documentation, check installed packages, and
+run R code. Create a file named <code>btw.md</code> at the root of the
+project with this content:</p>
+<pre class="text"><code>---
+client: posit
+tools: [files, docs, sessioninfo, run]
+---
+
+You are a research data science assistant.
+Inspect the project files before answering.</code></pre>
+<p>The two <code>---</code> lines mark the start and end of the front
+matter. The front matter configures the chat: <code>client: posit</code>
+chooses the provider, the same way <code>ellmer::chat_posit()</code> did
+above, and <code>tools</code> chooses which btw tools the chat can use.
+The body gives the model instructions to steer its behavior. In short,
+the YAML configures btw and the markdown configures the model.</p>
+<p>Once you’ve created <code>btw.md</code>, you can start
+<code>btw_app()</code> without any arguments from the project
+directory:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">btw_app</span>()</span></code></pre></div>
+<p>btw finds <code>btw.md</code>, creates the client and the tools it
+describes, and adds the body to the system prompt. If you open the
+system prompt in the app, you’ll find the body under a “Project Context”
+heading, after btw’s own instructions about your R session and tools.
+Because the setup now lives in a file, you can read it, edit it, commit
+it, and share it with collaborators.</p>
+</div>
+<div id="create-and-edit-the-file" class="section level2">
+<h2>Create and edit the file</h2>
+<p>You can write <code>btw.md</code> by hand, or let btw start it for
+you.</p>
+<p><code>use_btw_md()</code> creates a <code>btw.md</code> file from a
+template at the project root, and in an R package it also adds the file
+to <code>.Rbuildignore</code>. <code>use_btw_md(&quot;user&quot;)</code> creates
+the user-level file. <code>edit_btw_md()</code> opens the file that
+<code>btw_client()</code> would use, so you can check which one is in
+effect.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">use_btw_md</span>()</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">edit_btw_md</span>()</span></code></pre></div>
+<p>To draft the instructions for an existing project,
+<code>btw_task_create_btw_md()</code> starts a chat in which the model
+explores the project and writes a <code>btw.md</code> with you.</p>
+<p>The rest of this vignette covers each part of the file in more
+detail.</p>
+</div>
+<div id="choose-the-model-with-client" class="section level2">
+<h2>Choose the model with <code>client</code></h2>
+<p>The <code>client</code> field takes the same <code>provider</code> or
+<code>provider/model</code> strings as <code>ellmer::chat()</code>.
+<code>client: posit</code> uses the provider’s default model; add a
+model name after a slash to choose a specific one:</p>
+<pre class="text"><code>---
+client: posit/claude-sonnet-5-5
+---</code></pre>
+<p>For more control, write <code>client</code> as a mapping.
+<code>provider</code> chooses the <code>ellmer::chat_*()</code>
+function, <code>model</code> becomes its <code>model</code> argument,
+and any other keys are passed to that function as arguments. This
+example points <code>ellmer::chat_ollama()</code> at a server on another
+machine:</p>
+<pre class="text"><code>---
+client:
+  provider: ollama
+  model: &quot;gpt-oss:20b&quot;
+  base_url: &quot;http://my-company.example.com:11434&quot;
+---</code></pre>
+<p>You can also list several clients. When you start
+<code>btw_client()</code> interactively, btw shows a menu of the
+choices; in non-interactive code, it uses the first one. If you name the
+entries, you can pass a name to the <code>client</code> argument, as in
+<code>btw_client(client = &quot;local&quot;)</code>:</p>
+<pre class="text"><code>---
+client:
+  sonnet: posit/claude-sonnet-5-5
+  local:
+    provider: ollama
+    model: &quot;gpt-oss:20b&quot;
+---</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">btw_app</span>()</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; ── Select a client ──</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; 1. sonnet: posit/claude-sonnet-5-5 [default]</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 2. local: ollama/gpt-oss:20b</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; Enter choice [1-2, alias name, or 0 to exit]: sonnet</span></span></code></pre></div>
+<p>The <code>client</code> field is a default, not a requirement. A
+<code>client</code> argument to <code>btw_app()</code> or
+<code>btw_client()</code> takes priority over it, and so does the
+<code>btw.client</code> R option.</p>
+</div>
+<div id="choose-tools-with-tools" class="section level2">
+<h2>Choose tools with <code>tools</code></h2>
+<p>The <code>tools</code> field lists tool groups, individual tool
+names, or both. A group name such as <code>files</code> includes every
+tool in that group. To see which tools a group contains, pass the same
+names to <code>btw_tools()</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">names</span>(<span class="fu">btw_tools</span>(<span class="st">&quot;files&quot;</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;btw_tool_files_edit&quot;    &quot;btw_tool_files_list&quot;    &quot;btw_tool_files_patch&quot;  </span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt; [4] &quot;btw_tool_files_read&quot;    &quot;btw_tool_files_replace&quot; &quot;btw_tool_files_search&quot; </span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; [7] &quot;btw_tool_files_write&quot;</span></span></code></pre></div>
+<p>The <code>files</code> group includes tools that write and edit
+files, not only ones that read them. When the chat only needs to read,
+name the individual tools instead. You can drop the
+<code>btw_tool_</code> prefix from tool names in
+<code>btw.md</code>:</p>
+<pre class="text"><code>---
+tools: [docs, files_read, files_search, files_list]
+---</code></pre>
+<p>If you leave <code>tools</code> out, the chat gets btw’s default set
+of tools. The R code tool in the <code>run</code> group isn’t part of
+that default, because it runs code in your R session without asking you
+first. Naming <code>run</code> in <code>tools</code> turns it on for
+that chat; see <code>?btw_tool_run_r</code> before you do.</p>
+<p>As with <code>client</code>, a <code>tools</code> argument to
+<code>btw_app()</code> or <code>btw_client()</code>, or the
+<code>btw.tools</code> R option, takes priority over the field in
+<code>btw.md</code>.</p>
+</div>
+<div id="set-btw-options-with-options" class="section level2">
+<h2>Set btw options with <code>options</code></h2>
+<p>Some btw settings are R options whose names start with
+<code>btw.</code>, and the <code>options</code> field sets them for
+chats in this project. Write each option name without the
+<code>btw.</code> prefix, nesting one level for each remaining part of
+the name. For example, <code>btw.subagent.client</code> chooses the
+model for <strong>subagents</strong>, the separate chat sessions that
+your chat can start through a tool call:</p>
+<pre class="text"><code>---
+client: posit/claude-sonnet-5-5
+options:
+  subagent:
+    client: posit/zai-org/GLM-5.3-Flash
+---</code></pre>
+<p>With this file, the main chat uses Claude Sonnet and its subagents
+use the smaller, faster GLM 5.3 Flash model. You can learn more about
+custom agents in <code>vignette(&quot;custom-agents&quot;)</code>. Because options
+are tool-specific, they are listed in each tool’s help page, such as
+<code>?btw_tool_agent_subagent</code>.</p>
+</div>
+<div id="write-instructions-in-the-body" class="section level2">
+<h2>Write instructions in the body</h2>
+<p>Everything after the front matter becomes part of the system prompt.
+Use the body for what you’d otherwise repeat at the start of every
+conversation: your coding style, terms that mean something specific in
+your field, the goals of the project, or where to find important files.
+Write it in whatever structure suits the project; btw doesn’t require
+particular headings.</p>
+<p>Sometimes the file holds notes that you want to keep but don’t want
+the model to read, such as finished tasks in a project plan. Wrap those
+lines in <code>&lt;!-- HIDE --&gt;</code> and
+<code>&lt;!-- /HIDE --&gt;</code> comments:</p>
+<pre class="text"><code>## Current task
+
+Add a sensitivity analysis to `analysis.qmd`.
+
+&lt;!-- HIDE --&gt;
+## Done
+
+- Cleaned the survey data.
+&lt;!-- /HIDE --&gt;</code></pre>
+<p>btw removes the hidden lines before adding the body to the system
+prompt. A <code>&lt;!-- HIDE --&gt;</code> without a closing
+<code>&lt;!-- /HIDE --&gt;</code> hides everything to the end of the
+file.</p>
+</div>
+<div id="where-btw-looks" class="section level2">
+<h2>Where btw looks for <code>btw.md</code></h2>
+<p>When you start a chat, btw looks for a project file first. It starts
+in the working directory and moves up through its parents, stopping at
+the project root, which btw recognizes by a file such as
+<code>DESCRIPTION</code>, <code>.git</code>, or an <code>.Rproj</code>
+file. btw uses the closest <code>btw.md</code> it finds. If there isn’t
+one, it uses an <a href="https://agents.md/"><code>AGENTS.md</code></a>
+file, and then a <code>CLAUDE.md</code> file. btw reads the front matter
+in <code>AGENTS.md</code> like <code>btw.md</code>, but ignores the
+front matter in <code>CLAUDE.md</code>. btw reads only one of these
+files, so if your project has both <code>btw.md</code> and
+<code>AGENTS.md</code>, btw uses <code>btw.md</code> and ignores
+<code>AGENTS.md</code>.</p>
+<p>btw also reads a <strong>user-level</strong> <code>btw.md</code> that
+applies to all of your projects, such as <code>~/.btw/btw.md</code>. If
+there’s no user-level <code>btw.md</code>, btw falls back to a
+user-level <code>AGENTS.md</code> in the cross-tool
+<code>~/.agents/</code> directory. The two files are combined:</p>
+<ul>
+<li>The project’s <code>client</code> and <code>tools</code> fields are
+used when they’re present; otherwise the user-level fields are
+used.</li>
+<li>The <code>options</code> from both files are combined, and the
+project’s value wins when both set the same option.</li>
+<li>Both bodies are included in the system prompt, the user-level
+instructions first.</li>
+</ul>
+<p>This lets you keep your general preferences, such as a default model
+or coding style, in the user-level file and keep project details in the
+project file. See <code>?btw-config</code> for every location btw
+checks.</p>
+<p>To use a particular file instead of searching, pass its path to
+<code>path_btw</code>; the user-level file is still combined with it. To
+use only that file, pass
+<code>path_btw = list(project = &quot;analysis/btw.md&quot;, user = FALSE)</code>.
+To start a chat without any <code>btw.md</code> file, use
+<code>path_btw = FALSE</code>. Or pass a named list to control project
+and user context separately,
+e.g. <code>path_btw = list(user = FALSE)</code>; the
+<code>btw.client.path_btw_user</code> option sets the default for the
+user scope.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">btw_app</span>(<span class="at">path_btw =</span> <span class="st">&quot;analysis/btw.md&quot;</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="fu">btw_client</span>(<span class="at">path_btw =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="fu">btw_client</span>(<span class="at">path_btw =</span> <span class="fu">list</span>(<span class="at">user =</span> <span class="cn">FALSE</span>))</span></code></pre></div>
+</div>
+<div id="next-the-same-format-for-agents" class="section level2">
+<h2>Next: the same format for agents</h2>
+<p>You now have a <code>btw.md</code> file that chooses the model, the
+tools, and the instructions for the chat you talk to, and you know how
+btw finds and combines these files.</p>
+<p>A custom agent file uses the same format. Add a <code>name</code> and
+a <code>description</code> to the front matter and save the file in
+<code>.btw/agents/</code>, and btw turns it into a tool your chat can
+call. Each call starts a subagent session configured by that file.
+<code>vignette(&quot;custom-agents&quot;)</code> builds three of these agents,
+starting from the <code>btw.md</code> file in this vignette.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

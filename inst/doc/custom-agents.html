@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Custom Agents</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Custom Agents</h1>
+
+
+
+<p>As a conversation with an LLM gets longer, everything in it shapes
+the next response: the files it has read, its earlier answers, the
+direction the work has taken. That helps when you’re building on earlier
+work. It gets in the way when you want an independent check of
+something, or when one job needs different tools or a different model
+than the rest of the conversation. You could open a new chat for each of
+those jobs, but then you’d rewrite the instructions every time and copy
+material between chats by hand.</p>
+<p><strong>Custom agents</strong> let your chat run those jobs for you.
+A custom agent is a Markdown file that describes one job: its
+instructions, the tools it can use, and, optionally, the model it runs
+on. Your chat can hand off that job whenever it’s needed, and the result
+comes back into the conversation. Because the files live in your
+project, you write each job’s instructions once and reuse them.</p>
+<p>Behind the scenes, btw turns each agent file into a tool for your
+main <code>btw_app()</code> or <code>btw_client()</code> chat. When the
+main chat client calls the tool, it writes a prompt describing the task.
+btw then starts a <em>subagent</em>, which is a separate chat session
+configured by the agent file. The subagent sees only its own
+instructions, its tools, and that prompt. Its final response comes back
+to the main chat as the tool’s result.</p>
+<p>In this vignette, we’ll write three custom agents, make them
+available to a btw chat, and ask that chat to delegate work to them.
+Agent files use the same format as <code>btw.md</code>; if you haven’t
+written a <code>btw.md</code> file before, start with
+<code>vignette(&quot;btw-md&quot;)</code>. To follow along, you’ll need btw, an <a href="https://ellmer.tidyverse.org/">ellmer</a> chat provider you can
+use, and <a href="https://posit-dev.github.io/shinychat/">shinychat</a>
+if you want to run the chat app.</p>
+<div id="an-example-reviewing-a-report" class="section level2">
+<h2>An example: reviewing a report</h2>
+<p>Our example borrows from the way people review each other’s work.
+Suppose you’ve written a research report and want a second opinion
+before sharing it. You might ask three colleagues to read it: one to
+check where the data came from, another to reproduce the numerical
+claims, and a third to check whether the conclusions survive both
+reviews. We’ll build a custom agent for each of those three jobs.</p>
+<p>The analogy only goes so far. The agents don’t work together the way
+colleagues would. Each review is a separate call from the main chat to
+an agent’s tool, and each call runs in its own session, so the sessions
+never see each other. Anything one agent needs from another’s review has
+to be written into its prompt by the main chat. With custom agents, the
+main chat makes the calls and collects the results, and the agent files
+stay in your project for the next report.</p>
+<p>For this review, we’ll create a <code>btw.md</code> file and three
+files in the project’s <code>.btw/agents/</code> directory:</p>
+<pre class="text"><code>btw.md
+.btw/agents/
+  researcher.md
+  statistician.md
+  fact_checker.md</code></pre>
+<p>Once those files exist, you can start up <code>btw_app()</code> and
+ask the main chat to delegate the review to all three agents and
+summarize what they found.</p>
+</div>
+<div id="give-the-main-chat-access-to-agents" class="section level2">
+<h2>Give the main chat access to agents</h2>
+<p>Starting from the <code>btw.md</code> file in
+<code>vignette(&quot;btw-md&quot;)</code>, we make one change: add the
+<code>agent</code> group to <code>tools</code>. This file is saved at
+the project root (or your working directory).</p>
+<pre class="text"><code>---
+client: posit
+tools: [files, docs, sessioninfo, run, agent]
+---
+
+You are a research data science assistant.
+Inspect the project files before answering.</code></pre>
+<p>When the <code>agent</code> tool group is included, btw adds one tool
+for each agent file btw finds. If you list <code>tools</code> in
+<code>btw.md</code> but leave out <code>agent</code>, the main chat
+won’t receive those tools, even when the agent files exist. The other
+groups in <code>tools</code> here let the main chat inspect the report,
+consult documentation, and run R. They don’t determine what an agent can
+use; each agent has its own tool list.</p>
+<p>From the project directory, launch the app with
+<code>btw_app()</code> or, for programmatic use, call
+<code>btw_client()</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">library</span>(btw)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">btw_app</span>()</span></code></pre></div>
+</div>
+<div id="create-an-agent-file" class="section level2">
+<h2>Create an agent file</h2>
+<p>An agent file starts out looking like any other <code>btw.md</code>
+file. Here’s one for the statistician. Its frontmatter chooses tools for
+reading files, looking up documentation, and running R, and its body
+describes the job:</p>
+<pre class="text"><code>---
+tools: [files_read, docs, run]
+---
+
+You are a consulting statistician. Read the report named in the task.
+Use R to check its sample size, model, and reported estimates.
+Separate what the analysis establishes from what the report concludes.
+Do not edit files.
+
+Return a memo with the data used, checks run, discrepancies, and
+recommended corrections.</code></pre>
+<p>If you saved this as the project’s <code>btw.md</code>, every chat in
+the project would get the statistician’s instructions and tools. To turn
+these instructions into a subagent, we need two more fields:
+<code>name</code> identifies the agent, and <code>description</code>
+tells the main chat when to use it. We’ll also add an optional
+<code>title</code> for display.</p>
+<pre class="text"><code>---
+name: statistician
+title: Consulting statistician
+description: Reproduce and critique the numerical claims in a research report.
+tools: [files_read, docs, run]
+---
+
+You are a consulting statistician. Read the report named in the task.
+Use R to check its sample size, model, and reported estimates.
+Separate what the analysis establishes from what the report concludes.
+Do not edit files.
+
+Return a memo with the data used, checks run, discrepancies, and
+recommended corrections.</code></pre>
+<p>Save this file as <code>.btw/agents/statistician.md</code>. The
+location is what makes it an agent: btw looks for Markdown files in
+<code>.btw/agents/</code> and offers each one to the main chat as a
+tool. The filename can be anything ending in <code>.md</code>; the
+<code>name</code> field identifies the agent.</p>
+<p>Each field in the frontmatter controls one part of the agent:</p>
+<ul>
+<li><code>name: statistician</code> produces a tool named
+<code>btw_tool_agent_statistician</code>. Names can contain letters,
+numbers, and underscores.</li>
+<li><code>description</code> is written for the main chat, which reads
+it to decide when to delegate a task to this agent.</li>
+<li><code>title</code> is the name shown to you in the app.</li>
+<li><code>tools</code> works the same way as in <code>btw.md</code>, but
+it limits what the <em>agent</em> can use. The statistician gets
+<code>run</code> so it can reproduce a count or a model fit.</li>
+</ul>
+<p>The body becomes the agent’s instructions, added after btw’s general
+instructions for subagents. <code>files_read</code> is the only file
+tool in the list, so the statistician can’t write files through a btw
+file tool. R code can write files, though, so with <code>run</code> in
+the list, the “Do not edit files” instruction is a request, not a
+sandbox.</p>
+<p>You don’t have to register agent files by hand:
+<code>btw_tools()</code> finds the files in <code>.btw/agents/</code>
+whenever it assembles the chat’s tools and the <code>&quot;agent&quot;</code> tool
+group is included. To check that btw found the statistician, run this
+from your project directory:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">names</span>(<span class="fu">btw_tools</span>(<span class="st">&quot;agent&quot;</span>))</span></code></pre></div>
+<p>The result should include <code>btw_tool_agent_statistician</code>,
+the tool the main chat will call. It also includes
+<code>btw_tool_agent_subagent</code>, btw’s built-in tool for one-off
+delegation, and any agents you’ve defined at the user level. If the
+statistician is missing, check that the file is in
+<code>.btw/agents/</code> and that its frontmatter has a
+<code>name</code> field. If you already have an ellmer chat and want to
+register a particular file yourself,
+<code>btw_agent_tool(&quot;.btw/agents/statistician.md&quot;)</code> creates its
+tool definition directly.</p>
+</div>
+<div id="add-the-other-two-agents" class="section level2">
+<h2>Add the other two agents</h2>
+<p>The researcher and the fact checker use the same format. Their jobs
+only require reading, so their <code>tools</code> lists leave out
+<code>run</code>. Create <code>.btw/agents/researcher.md</code>:</p>
+<pre class="text"><code>---
+name: researcher
+title: Researcher
+description: Review a study&#39;s question, data provenance, design, and causal claims.
+tools: [files_read, files_search, docs]
+---
+
+You are reviewing a research report. Read the report named in the task.
+Check the research question, where the data came from, the study design,
+and whether the conclusions claim more than that design supports.
+
+Do not edit files. Return a short memo with the report&#39;s strengths,
+concerns, and claims the author should revise. Cite the passages you checked.</code></pre>
+<p>Then create <code>.btw/agents/fact_checker.md</code>, with the same
+tools and a different job:</p>
+<pre class="text"><code>---
+name: fact_checker
+title: Fact checker
+description: Check the final report against the source and earlier review memos.
+tools: [files_read, files_search, docs]
+---
+
+Read the report named in the task and compare its claims with the
+researcher and statistician memos included in your task. Flag unsupported
+or contradictory claims, citing the report and the relevant memo.
+Do not edit files. Return a concise list of corrections.</code></pre>
+<p>The fact checker’s instructions refer to memos “included in your
+task”, and that wording matters. The fact checker’s session has no
+access to the researcher’s or statistician’s sessions. Their memos
+reached the main chat as tool results. For the fact checker to compare
+the report with them, the main chat has to copy the memos into the
+prompt when it calls <code>btw_tool_agent_fact_checker</code>.</p>
+</div>
+<div id="give-an-agent-its-own-model" class="section level2">
+<h2>Give an agent its own model</h2>
+<p>An agent file can have a <code>client</code> field, written the same
+way as in <code>btw.md</code>. Use it when a job suits a different model
+than the main chat’s. For example, the researcher’s job is narrow, so
+you could give it a smaller, faster model by adding a
+<code>client</code> line to its frontmatter and leaving the body as it
+was:</p>
+<pre class="text"><code>---
+name: researcher
+title: Researcher
+description: Review a study&#39;s question, data provenance, design, and causal claims.
+client: posit/zai-org/GLM-5.3-Flash
+tools: [files_read, files_search, docs]
+---</code></pre>
+<p>Without a <code>client</code> field, an agent uses the
+<code>btw.subagent.client</code> option if you’ve set it, for example in
+the <code>options</code> of your <code>btw.md</code> file. Otherwise, it
+uses the client from the <code>btw.client</code> option or from your
+<code>btw.md</code> file.</p>
+<p>Agent files can also live at the user level, for example in
+<code>~/.btw/agents/</code>, when you want to reuse an agent across
+projects. When a project agent and a user-level agent have the same
+name, btw uses the project agent.</p>
+</div>
+<div id="run-the-review" class="section level2">
+<h2>Run the review</h2>
+<p>With the three files in place, give the main chat a report path and
+the order of the calls. This is an example prompt to type into
+<code>btw_app()</code>; replace <code>penguin-study.qmd</code> with a
+report in your project.</p>
+<blockquote>
+<p>Review <code>penguin-study.qmd</code> using the custom agents. Call
+<code>researcher</code> to assess the question, provenance, design, and
+causal language. Call <code>statistician</code> to reproduce the
+sample-size count and model and check the numerical claims. Then call
+<code>fact_checker</code>, including the complete researcher and
+statistician memos in its task. Summarize the corrections I should make
+to the report, distinguishing verified results from unresolved
+questions.</p>
+</blockquote>
+<p>If the model follows these instructions, the main chat makes three
+tool calls, one after another. It calls
+<code>btw_tool_agent_researcher</code> with a prompt naming the report,
+and the researcher’s memo comes back as the result. It calls
+<code>btw_tool_agent_statistician</code> the same way. Then it calls
+<code>btw_tool_agent_fact_checker</code> with a prompt that includes
+both memos. With all three results in its context, the main chat writes
+the summary you asked for.</p>
+<p>Each call starts a new session unless the main chat passes the
+<code>session_id</code> from an earlier call to continue that session. A
+tool result is text, not an edit to the report. The main chat can use
+its own tools to check the memos or act on them.</p>
+<p>The prompt we used here was overly explicit; in practice I’d include
+coordinating instructions for when and how to call the subagents in the
+project’s <code>btw.md</code> file. In general, you usually don’t need
+to be as explicit, the main agent will call the appropriate subagent
+according to the instructions in the agent’s
+<code>description</code>.</p>
+</div>
+<div id="work-with-an-agent-directly" class="section level2">
+<h2>Work with an agent directly</h2>
+<p>Because an agent file uses the <code>btw.md</code> format, it can
+also configure a chat on its own. To chat with the statistician without
+asking the main chat to delegate, pass its file as
+<code>path_btw</code>:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">btw_app</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="at">client =</span> ellmer<span class="sc">::</span><span class="fu">chat_posit</span>(),</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">path_btw =</span> <span class="st">&quot;.btw/agents/statistician.md&quot;</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>)</span></code></pre></div>
+<p>btw reads the file the way it reads <code>btw.md</code>: the file’s
+<code>tools</code> become the chat’s tools, and its body is added to the
+chat’s system prompt. This is a regular <code>btw_app()</code>
+conversation, not a subagent session that reports back to another chat.
+The file takes the place of the project’s <code>btw.md</code>, so the
+project’s <code>client</code> setting doesn’t apply; that’s why this
+call passes <code>client</code>, though a <code>client</code> field in
+the agent file would work too. Your user-level <code>btw.md</code>, if
+you have one, still applies as usual. The <code>name</code>,
+<code>title</code>, and <code>description</code> fields only matter when
+btw offers the file as a tool, so the chat ignores them.</p>
+</div>
+<div id="recap" class="section level2">
+<h2>Recap</h2>
+<p>We started from a <code>btw.md</code> file that configures the chat
+you talk to. By adding a <code>name</code> and a
+<code>description</code> and saving the file in
+<code>.btw/agents/</code>, you can turn the same format into an agent
+that the main chat can call. When the main chat calls an agent’s tool,
+btw runs a new session with that agent’s tools, instructions, and
+optionally its own model, and returns the session’s final response as
+the tool result. Apart from the agent’s own instructions, the main
+chat’s prompt is the only input the session gets, and the tool result is
+the only output the main chat sees.</p>
+<p>You can also delegate a one-off task without making an agent file:
+<code>btw_tool_agent_subagent</code> lets the main chat supply a prompt
+and tool list for that call. Use a custom agent file when the job,
+instructions, and tool limits should be repeatable or shared with the
+project.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
